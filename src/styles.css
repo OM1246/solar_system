@@ -1,0 +1,371 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #02030a;
+  color: #f5f7ff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: #02030a;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 18% 24%, rgba(79, 128, 255, 0.13), transparent 32%),
+    radial-gradient(circle at 82% 38%, rgba(240, 196, 118, 0.08), transparent 30%),
+    #02030a;
+}
+
+button {
+  font: inherit;
+}
+
+.fixed-experience {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #02030a;
+}
+
+.scene-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.star-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.9;
+  mix-blend-mode: screen;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle, rgba(170, 203, 255, 0.9) 0 1.2px, transparent 2px),
+    radial-gradient(circle, rgba(255, 221, 163, 0.78) 0 1px, transparent 1.8px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.44) 0 0.8px, transparent 1.5px);
+  background-position:
+    calc(21px + var(--star-shift-x, 0px)) calc(37px + var(--star-shift-y, 0px)),
+    calc(91px + var(--star-shift-x, 0px) * -0.62) calc(113px + var(--star-shift-y, 0px) * 0.44),
+    calc(151px + var(--star-shift-x, 0px) * 0.36) calc(61px + var(--star-shift-y, 0px) * -0.52),
+    calc(43px + var(--star-shift-x, 0px) * -1.24) calc(19px + var(--star-shift-y, 0px) * 0.86);
+  background-size:
+    210px 190px,
+    310px 260px,
+    430px 370px,
+    130px 120px;
+  transform: translate3d(calc(var(--star-shift-x, 0px) * 0.04), calc(var(--star-shift-y, 0px) * 0.04), 0) rotate(var(--star-rotate, 0deg)) scale(1.08);
+  transform-origin: 50% 50%;
+  transition: background-position 90ms linear, transform 90ms linear;
+  will-change: background-position, transform;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(2, 3, 10, 0.08), rgba(2, 3, 10, 0.02) 42%, rgba(2, 3, 10, 0.68)),
+    radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.72) 100%),
+    linear-gradient(0deg, rgba(2, 3, 10, 0.76), transparent 27%, transparent 70%, rgba(2, 3, 10, 0.5));
+}
+
+.narrative {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: minmax(24px, 8vw) minmax(260px, 520px) 1fr minmax(80px, 12vw);
+  align-items: center;
+  padding: 36px 0;
+}
+
+.planet-copy {
+  grid-column: 3;
+  justify-self: start;
+  max-width: 520px;
+  animation: copyIn 620ms ease both;
+  z-index: 2;
+}
+
+.counter {
+  margin: 0 0 18px;
+  color: rgba(197, 211, 255, 0.72);
+  font-size: 0.74rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: clamp(3.75rem, 9vw, 9.5rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0;
+  text-shadow: 0 0 46px rgba(159, 190, 255, 0.22);
+}
+
+.planet-name {
+  margin: 22px 0 0;
+  color: #f0c987;
+  font-size: 0.83rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.description {
+  margin: 22px 0 0;
+  max-width: 440px;
+  color: rgba(235, 241, 255, 0.78);
+  font-size: clamp(1rem, 1.35vw, 1.22rem);
+  line-height: 1.75;
+}
+
+.scroll-cue {
+  position: absolute;
+  left: clamp(24px, 8vw, 120px);
+  bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(218, 227, 255, 0.7);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  z-index: 2;
+}
+
+.scroll-cue svg {
+  animation: pulseDown 1.7s ease-in-out infinite;
+}
+
+.journey-rail {
+  position: absolute;
+  top: 50%;
+  right: clamp(22px, 4.2vw, 72px);
+  transform: translateY(-50%);
+  width: 138px;
+  min-height: 520px;
+  pointer-events: auto;
+}
+
+.rail-line {
+  position: absolute;
+  left: 7px;
+  top: 9px;
+  bottom: 9px;
+  width: 1px;
+  background: rgba(218, 228, 255, 0.18);
+}
+
+.rail-line span {
+  display: block;
+  width: 100%;
+  background: linear-gradient(#f0c987, #7fb4ff);
+  box-shadow: 0 0 16px rgba(127, 180, 255, 0.5);
+}
+
+.rail-planets {
+  position: relative;
+  display: flex;
+  min-height: 520px;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.rail-planets button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  color: rgba(216, 226, 255, 0.44);
+  background: transparent;
+  cursor: pointer;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  transition: color 220ms ease, transform 220ms ease;
+}
+
+.rail-planets button:hover,
+.rail-planets button.active {
+  color: #f7f8ff;
+  transform: translateX(-4px);
+}
+
+.dot {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(229, 235, 255, 0.38);
+  border-radius: 50%;
+  background: rgba(6, 9, 22, 0.72);
+  transition: border-color 220ms ease, background 220ms ease, box-shadow 220ms ease;
+}
+
+.active .dot {
+  border-color: #f0c987;
+  background: #f0c987;
+  box-shadow: 0 0 20px rgba(240, 201, 135, 0.75);
+}
+
+.scroll-space {
+  position: relative;
+  pointer-events: none;
+}
+
+@keyframes copyIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseDown {
+  0%, 100% {
+    transform: translateY(-3px);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(4px);
+    opacity: 1;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .narrative {
+    grid-template-columns: minmax(32px, 8vw) minmax(300px, 480px) 1fr minmax(140px, 18vw);
+  }
+
+  .planet-copy {
+    grid-column: 2;
+  }
+
+  h1 {
+    font-size: clamp(3.6rem, 8vw, 6.4rem);
+  }
+}
+
+@media (max-width: 760px) {
+  .narrative {
+    display: block;
+    padding: 28px 22px;
+  }
+
+  .planet-copy {
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    bottom: 92px;
+    max-width: none;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 17vw, 5.8rem);
+  }
+
+  .description {
+    max-width: 94%;
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+
+  .journey-rail {
+    top: 22px;
+    right: 18px;
+    left: 18px;
+    transform: none;
+    width: auto;
+    min-height: 44px;
+  }
+
+  .rail-line {
+    top: 8px;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+
+  .rail-line span {
+    height: 1px !important;
+    width: var(--mobile-progress, 0);
+  }
+
+  .rail-planets {
+    min-height: 44px;
+    flex-direction: row;
+  }
+
+  .rail-planets button {
+    width: 22px;
+    overflow: visible;
+    transform: none;
+  }
+
+  .rail-planets button:hover,
+  .rail-planets button.active {
+    transform: translateY(2px);
+  }
+
+  .rail-label {
+    display: none;
+  }
+
+  .scroll-cue {
+    left: 22px;
+    bottom: 24px;
+  }
+
+  .vignette {
+    background:
+      radial-gradient(circle at 42% 42%, transparent 22%, rgba(0, 0, 0, 0.64) 100%),
+      linear-gradient(0deg, rgba(2, 3, 10, 0.88), transparent 46%, rgba(2, 3, 10, 0.45));
+  }
+
+  .star-overlay {
+    opacity: 0.82;
+    background-size:
+      180px 170px,
+      260px 230px,
+      360px 320px,
+      105px 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .scroll-cue svg,
+  .planet-copy {
+    animation: none;
+  }
+}

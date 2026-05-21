@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as THREE from 'three';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import './styles.css';
 
 const PLANETS = [
@@ -15,6 +15,11 @@ const PLANETS = [
     terrain: 0.66,
     distance: 0,
     orbitY: -0.2,
+    stats: {
+      diameter: '4,879 km',
+      orbit: '88 days',
+      temperature: '-180C to 430C',
+    },
   },
   {
     name: 'Venus',
@@ -27,6 +32,11 @@ const PLANETS = [
     distance: 14,
     orbitY: 1.2,
     atmosphere: '#eec57d',
+    stats: {
+      diameter: '12,104 km',
+      orbit: '225 days',
+      temperature: '465C avg',
+    },
   },
   {
     name: 'Earth',
@@ -40,6 +50,12 @@ const PLANETS = [
     orbitY: -0.6,
     atmosphere: '#5ab8ff',
     clouds: true,
+    moons: [{ name: 'Moon', radius: 0.28, distance: 2.55, speed: 0.55, color: '#c7c2b8' }],
+    stats: {
+      diameter: '12,742 km',
+      orbit: '365.25 days',
+      temperature: '15C avg',
+    },
   },
   {
     name: 'Mars',
@@ -51,6 +67,15 @@ const PLANETS = [
     terrain: 0.72,
     distance: 44,
     orbitY: 0.7,
+    moons: [
+      { name: 'Phobos', radius: 0.12, distance: 1.95, speed: 0.9, color: '#9a7c65' },
+      { name: 'Deimos', radius: 0.08, distance: 2.34, speed: 0.58, color: '#b09272' },
+    ],
+    stats: {
+      diameter: '6,779 km',
+      orbit: '687 days',
+      temperature: '-63C avg',
+    },
   },
   {
     name: 'Jupiter',
@@ -63,6 +88,17 @@ const PLANETS = [
     distance: 62,
     orbitY: -0.8,
     bands: true,
+    moons: [
+      { name: 'Io', radius: 0.18, distance: 4.35, speed: 0.68, color: '#d9b56a' },
+      { name: 'Europa', radius: 0.15, distance: 4.95, speed: 0.52, color: '#d7d6cd' },
+      { name: 'Ganymede', radius: 0.22, distance: 5.65, speed: 0.39, color: '#9c8b77' },
+      { name: 'Callisto', radius: 0.2, distance: 6.28, speed: 0.3, color: '#6f655a' },
+    ],
+    stats: {
+      diameter: '139,820 km',
+      orbit: '11.9 years',
+      temperature: '-110C clouds',
+    },
   },
   {
     name: 'Saturn',
@@ -76,6 +112,15 @@ const PLANETS = [
     orbitY: 1.0,
     rings: true,
     bands: true,
+    moons: [
+      { name: 'Titan', radius: 0.2, distance: 4.2, speed: 0.42, color: '#d4a863' },
+      { name: 'Enceladus', radius: 0.1, distance: 5.0, speed: 0.58, color: '#dce7f1' },
+    ],
+    stats: {
+      diameter: '116,460 km',
+      orbit: '29.5 years',
+      temperature: '-140C clouds',
+    },
   },
   {
     name: 'Uranus',
@@ -88,6 +133,11 @@ const PLANETS = [
     distance: 103,
     orbitY: -1.2,
     atmosphere: '#9defff',
+    stats: {
+      diameter: '50,724 km',
+      orbit: '84 years',
+      temperature: '-195C clouds',
+    },
   },
   {
     name: 'Neptune',
@@ -100,6 +150,12 @@ const PLANETS = [
     distance: 123,
     orbitY: 0.6,
     atmosphere: '#4f83ff',
+    moons: [{ name: 'Triton', radius: 0.16, distance: 3.2, speed: 0.48, color: '#c9d8dc' }],
+    stats: {
+      diameter: '49,244 km',
+      orbit: '165 years',
+      temperature: '-200C clouds',
+    },
   },
   {
     name: 'Pluto',
@@ -112,6 +168,12 @@ const PLANETS = [
     distance: 139,
     orbitY: -0.3,
     finale: 'Beyond the Known Worlds',
+    moons: [{ name: 'Charon', radius: 0.22, distance: 1.72, speed: 0.54, color: '#9b8d82' }],
+    stats: {
+      diameter: '2,377 km',
+      orbit: '248 years',
+      temperature: '-229C avg',
+    },
   },
 ];
 
@@ -135,8 +197,8 @@ function makePlanetTexture(planet, size = 1024) {
 
   if (planet.bands) {
     for (let y = 0; y < size; y += 1) {
-      const band = Math.sin(y * 0.035 + seed) * 0.5 + Math.sin(y * 0.011) * 0.5;
-      ctx.fillStyle = `rgba(${band > 0 ? 255 : 55}, ${band > 0 ? 238 : 34}, ${band > 0 ? 205 : 22}, ${0.08 + Math.abs(band) * 0.11})`;
+      const band = Math.sin(y * 0.035 + seed) * 0.5 + Math.sin(y * 0.011) * 0.5 + Math.sin(y * 0.077) * 0.16;
+      ctx.fillStyle = `rgba(${band > 0 ? 255 : 42}, ${band > 0 ? 238 : 36}, ${band > 0 ? 205 : 35}, ${0.1 + Math.abs(band) * 0.15})`;
       ctx.fillRect(0, y, size, 1);
     }
     if (planet.name === 'Jupiter') {
@@ -146,15 +208,23 @@ function makePlanetTexture(planet, size = 1024) {
       ctx.fill();
     }
   } else {
-    for (let i = 0; i < 7200; i += 1) {
+    for (let i = 0; i < 9800; i += 1) {
       const x = Math.random() * size;
       const y = Math.random() * size;
       const n = seededNoise(x * 0.02, y * 0.02, seed);
-      const r = Math.max(1, n * planet.terrain * 9);
-      ctx.fillStyle = n > 0.5 ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.16)';
+      const craterBoost = planet.name === 'Mercury' || planet.name === 'Mars' || planet.name === 'Pluto' ? 1.35 : 0.85;
+      const r = Math.max(1, n * planet.terrain * 9 * craterBoost);
+      ctx.fillStyle = n > 0.5 ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.2)';
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
+      if ((planet.name === 'Mercury' || planet.name === 'Mars') && n > 0.82) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(x, y, r * 1.55, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
   }
 
@@ -165,6 +235,15 @@ function makePlanetTexture(planet, size = 1024) {
       const y = Math.random() * size;
       ctx.beginPath();
       ctx.ellipse(x, y, 35 + Math.random() * 90, 14 + Math.random() * 42, Math.random() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  if (planet.name === 'Neptune') {
+    ctx.fillStyle = 'rgba(255,255,255,0.11)';
+    for (let y = size * 0.18; y < size * 0.82; y += 42) {
+      ctx.beginPath();
+      ctx.ellipse(size * (0.3 + Math.random() * 0.45), y, 90 + Math.random() * 110, 6 + Math.random() * 10, 0.08, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -220,6 +299,10 @@ function SceneCanvas({ progress, activeIndex }) {
     const rim = new THREE.PointLight('#74a4ff', 11, 68);
     rim.position.set(8, 6, -15);
     scene.add(ambient, sun, rim);
+
+    const sunGlow = makeSunGlow();
+    sunGlow.position.set(-10, 3.8, 8);
+    scene.add(sunGlow);
 
     const planetGroup = new THREE.Group();
     scene.add(planetGroup);
@@ -284,8 +367,30 @@ function SceneCanvas({ progress, activeIndex }) {
         group.add(ring);
       }
 
+      const moonPivots = [];
+      if (planet.moons) {
+        planet.moons.forEach((moon, moonIndex) => {
+          const pivot = new THREE.Group();
+          pivot.rotation.x = 0.2 + moonIndex * 0.12;
+          const moonMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(moon.radius, 32, 32),
+            new THREE.MeshStandardMaterial({
+              color: moon.color,
+              roughness: 0.92,
+              metalness: 0,
+            }),
+          );
+          moonMesh.position.set(moon.distance, 0.05 * (moonIndex + 1), 0);
+          moonMesh.name = `moon-${moon.name}`;
+          pivot.userData.speed = moon.speed;
+          pivot.add(moonMesh);
+          group.add(pivot);
+          moonPivots.push(pivot);
+        });
+      }
+
       planetGroup.add(group);
-      return { planet, group, mesh };
+      return { planet, group, mesh, moonPivots };
     });
 
     const stars = makeStars();
@@ -294,8 +399,10 @@ function SceneCanvas({ progress, activeIndex }) {
     scene.add(brightStars);
     const dust = makeDust();
     scene.add(dust);
+    const kuiper = makeKuiperBelt();
+    scene.add(kuiper);
 
-    sceneState.current = { scene, camera, renderer, planetMeshes, stars, brightStars, dust, frame: 0, targetProgress: 0, currentProgress: 0 };
+    sceneState.current = { scene, camera, renderer, planetMeshes, stars, brightStars, dust, kuiper, sunGlow, frame: 0, targetProgress: 0, currentProgress: 0 };
 
     const resize = () => {
       const width = mount.clientWidth;
@@ -313,7 +420,7 @@ function SceneCanvas({ progress, activeIndex }) {
       updateCamera(state, state.currentProgress);
       const scaledJourney = state.currentProgress * (PLANETS.length - 1);
       const t = performance.now() * 0.001;
-      state.planetMeshes.forEach(({ mesh, group }, index) => {
+      state.planetMeshes.forEach(({ mesh, group, moonPivots }, index) => {
         const focusDistance = Math.abs(index - scaledJourney);
         const fade = THREE.MathUtils.clamp(1.15 - focusDistance * 0.72, 0, 1);
         group.visible = fade > 0.03;
@@ -321,11 +428,16 @@ function SceneCanvas({ progress, activeIndex }) {
         mesh.rotation.y += 0.0018 + index * 0.00012;
         const clouds = group.getObjectByName('clouds');
         if (clouds) clouds.rotation.y += 0.0022;
+        moonPivots.forEach((pivot) => {
+          pivot.rotation.y += 0.0035 * pivot.userData.speed;
+        });
         group.rotation.y = Math.sin(t * 0.25 + index) * 0.045;
       });
       state.stars.rotation.y += 0.00003;
       state.brightStars.rotation.y -= 0.000018;
       state.dust.rotation.y -= 0.00002;
+      state.kuiper.rotation.y += 0.00008;
+      state.sunGlow.material.opacity = 0.28 * (1 - Math.min(1, state.currentProgress * 2.2));
       renderer.render(scene, camera);
     };
     animate();
@@ -384,9 +496,13 @@ function updateCamera(state, progress) {
   state.camera.position.set(side, y, z);
   const targetZ = THREE.MathUtils.lerp(-current.distance, -next.distance, eased);
   state.camera.lookAt(0, y * 0.35, targetZ - 2.4);
+  state.camera.rotation.z += Math.sin(progress * Math.PI * 3) * 0.025;
   state.dust.position.z = state.camera.position.z - 40;
   state.stars.position.z = state.camera.position.z - 30;
   state.brightStars.position.z = state.camera.position.z - 28;
+  state.kuiper.position.z = state.camera.position.z - 46;
+  state.kuiper.position.x = Math.sin(progress * Math.PI * 2) * 4;
+  state.kuiper.visible = progress > 0.78;
   state.stars.position.x = Math.sin(progress * Math.PI * 2) * 7;
   state.stars.position.y = Math.cos(progress * Math.PI * 1.5) * 3;
   state.brightStars.position.x = Math.sin(progress * Math.PI * 2.4) * 11;
@@ -396,6 +512,20 @@ function updateCamera(state, progress) {
   state.stars.rotation.z = progress * 0.22;
   state.brightStars.rotation.z = -progress * 0.34;
   state.dust.rotation.z = progress * 0.48;
+}
+
+function makeSunGlow() {
+  const geometry = new THREE.SphereGeometry(2.2, 48, 48);
+  return new THREE.Mesh(
+    geometry,
+    new THREE.MeshBasicMaterial({
+      color: '#ffd37a',
+      transparent: true,
+      opacity: 0.28,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
 }
 
 function makeRingTexture(size = 1024) {
@@ -412,6 +542,33 @@ function makeRingTexture(size = 1024) {
   texture.wrapS = THREE.RepeatWrapping;
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
+}
+
+function makeKuiperBelt() {
+  const count = 1200;
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i += 1) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 14 + Math.random() * 28;
+    positions[i * 3] = Math.cos(angle) * radius;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 8;
+    positions[i * 3 + 2] = -Math.random() * 90;
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const belt = new THREE.Points(
+    geometry,
+    new THREE.PointsMaterial({
+      size: 0.12,
+      color: '#c7d9ff',
+      transparent: true,
+      opacity: 0.34,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
+  belt.visible = false;
+  return belt;
 }
 
 function makeStars() {
@@ -495,19 +652,79 @@ function makeDust() {
   );
 }
 
-function PlanetNarrative({ activeIndex, progress }) {
+function useAmbientAudio(enabled) {
+  const audioRef = useRef(null);
+
+  useEffect(() => {
+    if (!enabled) {
+      audioRef.current?.context.close();
+      audioRef.current = null;
+      return undefined;
+    }
+
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return undefined;
+
+    const context = new AudioContext();
+    const master = context.createGain();
+    const low = context.createOscillator();
+    const shimmer = context.createOscillator();
+    const lowGain = context.createGain();
+    const shimmerGain = context.createGain();
+
+    low.type = 'sine';
+    low.frequency.value = 46;
+    lowGain.gain.value = 0.035;
+    shimmer.type = 'triangle';
+    shimmer.frequency.value = 184;
+    shimmerGain.gain.value = 0.012;
+    master.gain.value = 0.55;
+
+    low.connect(lowGain).connect(master);
+    shimmer.connect(shimmerGain).connect(master);
+    master.connect(context.destination);
+    low.start();
+    shimmer.start();
+    audioRef.current = { context };
+
+    return () => {
+      context.close();
+      audioRef.current = null;
+    };
+  }, [enabled]);
+}
+
+function PlanetNarrative({ activeIndex, progress, audioEnabled, onToggleAudio }) {
   const planet = PLANETS[activeIndex];
   return (
     <main className="narrative">
+      <button className="audio-toggle" type="button" onClick={onToggleAudio} aria-pressed={audioEnabled}>
+        {audioEnabled ? <Volume2 size={17} strokeWidth={1.6} /> : <VolumeX size={17} strokeWidth={1.6} />}
+        <span>{audioEnabled ? 'Ambience on' : 'Ambience off'}</span>
+      </button>
       <div className="planet-copy" key={planet.name}>
         <p className="counter">{String(activeIndex + 1).padStart(2, '0')} / {String(PLANETS.length).padStart(2, '0')}</p>
         <h1>{planet.finale || planet.name}</h1>
         <p className="planet-name">{planet.finale ? planet.name : 'Solar system encounter'}</p>
         <p className="description">{planet.description}</p>
+        <div className="fact-grid" aria-label={`${planet.name} scientific facts`}>
+          <div>
+            <span>Diameter</span>
+            <strong>{planet.stats.diameter}</strong>
+          </div>
+          <div>
+            <span>Orbit</span>
+            <strong>{planet.stats.orbit}</strong>
+          </div>
+          <div>
+            <span>Temperature</span>
+            <strong>{planet.stats.temperature}</strong>
+          </div>
+        </div>
       </div>
       <div className="scroll-cue">
         <ChevronDown size={17} strokeWidth={1.6} />
-        <span>Scroll to travel</span>
+        <span>Scroll to journey</span>
       </div>
       <JourneyRail activeIndex={activeIndex} progress={progress} />
     </main>
@@ -533,6 +750,7 @@ function JourneyRail({ activeIndex, progress }) {
             aria-label={`Travel to ${planet.name}`}
           >
             <span className="dot" />
+            <Sparkles className="rail-spark" size={12} strokeWidth={1.7} />
             <span className="rail-label">{planet.name}</span>
           </button>
         ))}
@@ -543,7 +761,9 @@ function JourneyRail({ activeIndex, progress }) {
 
 function App() {
   const [scroll, setScroll] = useState(0);
+  const [audioEnabled, setAudioEnabled] = useState(false);
   const totalHeight = useMemo(() => PLANETS.length * 175, []);
+  useAmbientAudio(audioEnabled);
 
   useEffect(() => {
     let frame = 0;
@@ -580,7 +800,12 @@ function App() {
           }}
         />
         <div className="vignette" />
-        <PlanetNarrative activeIndex={activeIndex} progress={scroll} />
+        <PlanetNarrative
+          activeIndex={activeIndex}
+          progress={scroll}
+          audioEnabled={audioEnabled}
+          onToggleAudio={() => setAudioEnabled((enabled) => !enabled)}
+        />
       </div>
       <div className="scroll-space" style={{ height: `${totalHeight}vh` }} />
     </>
